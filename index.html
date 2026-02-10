@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Arielle, will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg1:#f7c9d9;
+      --bg2:#f2b9cf;
+      --card:#fff;
+      --ink:#111;
+      --muted:rgba(0,0,0,.55);
+      --yes1:#ff3b7b;
+      --yes2:#ff5f97;
+      --shadow: 0 26px 70px rgba(0,0,0,.20);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(900px 600px at 30% 10%, rgba(255,255,255,.45) 0, transparent 55%),
+        radial-gradient(700px 500px at 85% 40%, rgba(255,255,255,.35) 0, transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+      color:var(--ink);
+    }
+
+    /* soft sparkles */
+    .sparkles{
+      position:fixed; inset:-40px;
+      pointer-events:none;
+      background-image:
+        radial-gradient(circle at 12% 22%, rgba(255,255,255,.45) 0 4px, transparent 5px),
+        radial-gradient(circle at 78% 18%, rgba(255,255,255,.35) 0 5px, transparent 6px),
+        radial-gradient(circle at 83% 76%, rgba(255,255,255,.25) 0 6px, transparent 7px),
+        radial-gradient(circle at 19% 80%, rgba(255,255,255,.25) 0 5px, transparent 6px);
+      opacity:.7;
+    }
+
+    /* side poems */
+    .side{
+      position:fixed;
+      width:min(230px, 18vw);
+      padding:16px 16px;
+      border-radius:18px;
+      background: rgba(255,255,255,.35);
+      border: 1px solid rgba(255,255,255,.35);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.10);
+      color: rgba(0,0,0,.58);
+      font-family: ui-serif, Georgia, "Times New Roman", Times, serif;
+      line-height:1.55;
+      font-size: 15px;
+      z-index:1;
+      transform: rotate(var(--tilt, 0deg));
+    }
+    .side p{ margin:0; }
+    .side.poem-wide{
+      width:min(360px, 30vw);
+    }
+    .side.poem-wide .line{
+      display:block;
+      white-space: nowrap;
+    }
+    .side.left-top{ left: 14px; top: 8%; --tilt:-2deg; }
+    .side.left-mid{ left: 24px; top: 38%; --tilt:1.2deg; }
+    .side.left-bottom{ left: 16px; top: 69%; --tilt:-1.6deg; }
+    .side.right-top{ right: 16px; top: 9%; --tilt:1.6deg; }
+    .side.right-mid{ right: 26px; top: 40%; --tilt:-1.1deg; }
+    .side.right-bottom{ right: 16px; top: 70%; --tilt:1.8deg; }
+
+    @media (max-width: 1450px){
+      .side-more{ display:none; }
+    }
+
+    @media (max-width: 980px){
+      .side{ display:none; }
+    }
+
+    .wrap{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      position:relative;
+      z-index:0;
+    }
+
+    /* card */
+    .card{
+      width:min(560px, 92vw);
+      height:min(320px, 46vh);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,.06);
+      position:relative;
+      transform: rotate(0deg);
+      transform-origin:center;
+      overflow:hidden; /* IMPORTANT: keep everything inside */
+    }
+
+    /* centered buttons arena */
+    .arena{
+      position:absolute;
+      left: 50%;
+      top: 130px;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 130px;
+      z-index:2;
+    }
+
+    .btn{
+      position:absolute;
+      border:0;
+      cursor:pointer;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 10px 18px;
+      min-width: 84px;
+      text-align:center;
+      box-shadow: 0 14px 24px rgba(0,0,0,.12);
+      transition: transform .12s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select:none;
+    }
+    .btn:active{ transform: scale(.98); }
+
+    #yesBtn{
+      left: 142px; top: 40px;
+      background: linear-gradient(135deg, var(--yes1), var(--yes2));
+      color:#fff;
+      padding: 12px 22px;
+      box-shadow: 0 18px 28px rgba(255,59,123,.28);
+    }
+    #noBtn{
+      left: 34px; top: 40px;
+      background: rgba(245,245,245,.95);
+      color:#222;
+      border: 1px solid rgba(0,0,0,.10);
+      box-shadow: 0 12px 22px rgba(0,0,0,.10);
+    }
+
+    /* cat badge */
+    .cat{
+      position:absolute;
+      right: 24px;
+      top: 18px;
+      width: 112px;
+      height: 112px;
+      z-index:2;
+      user-select:none;
+    }
+    .cat .head{
+      position:absolute;
+      inset: 14px 12px 10px;
+      border-radius: 54% 54% 48% 48%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255,255,255,.16) 0 12%, transparent 13%),
+        linear-gradient(150deg, #11151a 0, #1e242c 100%);
+      box-shadow: 0 12px 22px rgba(0,0,0,.10);
+      overflow:hidden;
+      z-index:1;
+    }
+    .cat .head::before{
+      content:"";
+      position:absolute;
+      left: 50%;
+      bottom: -3px;
+      width: 54px;
+      height: 43px;
+      background: rgba(255,255,255,.98);
+      border-radius: 50% 50% 46% 46%;
+      transform: translateX(-50%);
+    }
+    .cat .head::after{
+      content:"";
+      position:absolute;
+      left: 50%;
+      top: 34px;
+      width: 13px;
+      height: 36px;
+      background: rgba(255,255,255,.98);
+      border-radius: 10px;
+      transform: translateX(-50%);
+    }
+    .cat .ear{
+      position:absolute;
+      width: 28px;
+      height: 32px;
+      top: -3px;
+      background: linear-gradient(145deg, #12161b, #2a313a);
+      clip-path: polygon(50% 0%, 6% 100%, 94% 100%);
+      border-radius: 0;
+      box-shadow: 0 8px 14px rgba(0,0,0,.12);
+      z-index:0;
+    }
+    .cat .ear::before{
+      content:"";
+      position:absolute;
+      left: 7px;
+      top: 10px;
+      width: 14px;
+      height: 14px;
+      background: rgba(245,181,201,.88);
+      clip-path: polygon(50% 0%, 10% 100%, 90% 100%);
+    }
+    .cat .ear.left{
+      left: 16px;
+      transform: rotate(-9deg);
+    }
+    .cat .ear.right{
+      left: 68px;
+      transform: rotate(9deg);
+    }
+    .cat .muzzle{
+      position:absolute;
+      left: 50%;
+      top: 73px;
+      width: 26px;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.98);
+      transform: translateX(-50%);
+      z-index:2;
+    }
+    .cat .muzzle::before{
+      content:"";
+      position:absolute;
+      left: -15px;
+      top: 6px;
+      width: 13px;
+      border-top: 1.5px solid rgba(25,25,25,.45);
+      box-shadow: 0 4px 0 rgba(25,25,25,.34);
+      transform: rotate(10deg);
+    }
+    .cat .muzzle::after{
+      content:"";
+      position:absolute;
+      right: -15px;
+      top: 6px;
+      width: 13px;
+      border-top: 1.5px solid rgba(25,25,25,.45);
+      box-shadow: 0 4px 0 rgba(25,25,25,.34);
+      transform: rotate(-10deg);
+    }
+    .cat .nose{
+      position:absolute;
+      left: 50%;
+      top: 71px;
+      width: 9px;
+      height: 7px;
+      border-radius: 8px 8px 10px 10px;
+      background: #f2a6bb;
+      box-shadow: 0 1px 0 rgba(255,255,255,.55) inset;
+      transform: translateX(-50%);
+      z-index:3;
+    }
+    .cat .eye{
+      position:absolute;
+      width: 12px;
+      height: 14px;
+      background:#f5c04a;
+      border-radius:999px;
+      top: 57px;
+      box-shadow: 0 1px 0 rgba(255,255,255,.45) inset;
+      z-index:2;
+    }
+    .cat .eye::after{
+      content:"";
+      position:absolute;
+      left: 4px;
+      top: 1px;
+      width: 4px;
+      height: 12px;
+      border-radius: 999px;
+      background:#111;
+    }
+    .cat .eye.left{ left: 37px; }
+    .cat .eye.right{ left: 63px; }
+    .cat .blush{
+      position:absolute;
+      width: 18px; height: 10px;
+      background: rgba(255,99,140,.22);
+      border-radius: 999px;
+      top: 79px;
+      filter: blur(.2px);
+      z-index:2;
+    }
+    .cat .blush.left{ left: 32px; }
+    .cat .blush.right{ left: 72px; }
+    .cat .heart{
+      position:absolute;
+      right: -12px;
+      top: 49px;
+      font-size: 19px;
+      transform: rotate(18deg);
+      filter: drop-shadow(0 8px 10px rgba(255,59,123,.25));
+      z-index:5;
+      pointer-events:none;
+    }
+
+    /* question text centered at the top of the card */
+    .question{
+      position:absolute;
+      left: 47%;
+      top: 20px;
+      transform: translateX(-50%);
+      margin:0;
+      text-align:center;
+      max-width:62%;
+      line-height:1.04;
+      letter-spacing:.2px;
+      z-index:1;
+      user-select:none;
+      pointer-events:none;
+    }
+    .question span{
+      display:block;
+      color:#141414;
+    }
+    .question .q-name{
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(28px, 3.4vw, 38px);
+      margin-bottom: 2px;
+    }
+    .question .q-main{
+      font-weight: 800;
+      font-size: clamp(26px, 3.1vw, 36px);
+    }
+    .question .q-end{
+      font-weight: 900;
+      font-size: clamp(34px, 4vw, 46px);
+      color: var(--yes1);
+      text-shadow: 0 8px 18px rgba(255,59,123,.20);
+      margin-top: 2px;
+    }
+
+    /* subtle footer */
+    .tiny{
+      position:absolute;
+      left: 18px;
+      bottom: 14px;
+      font-size: 11px;
+      color: rgba(0,0,0,.45);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      z-index:2;
+      user-select:none;
+    }
+    .tiny .dot{
+      width: 8px; height: 8px; border-radius:999px;
+      background: rgba(255,59,123,.65);
+    }
+
+    /* overlay */
+    .overlay{
+      position:fixed; inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.32);
+      padding: 18px;
+      z-index:5;
+    }
+    .pop{
+      width:min(520px, 94vw);
+      background:#fff;
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+      text-align:center;
+      border: 1px solid rgba(255,59,123,.18);
+    }
+    .pop h2{ margin: 6px 0 6px; font-size: 22px; }
+    .pop p{ margin:0 0 14px; color: rgba(0,0,0,.65); }
+    .row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .pill{
+      border-radius:999px;
+      padding: 10px 16px;
+      border: 1px solid rgba(0,0,0,.10);
+      background: rgba(0,0,0,.05);
+      cursor:pointer;
+      font-weight: 800;
+    }
+
+    .music-prompt{
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      border: 1px solid rgba(0,0,0,.10);
+      background: rgba(255,255,255,.92);
+      color:#202020;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,.12);
+      z-index: 8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    .music-prompt[data-state="playing"]{
+      background: linear-gradient(135deg, var(--yes1), var(--yes2));
+      border-color: rgba(255,59,123,.40);
+      color:#fff;
+      box-shadow: 0 14px 30px rgba(255,59,123,.30);
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles"></div>
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source src="valentine.mp3" type="audio/mpeg" />
+    <source src="valentine.m4a" type="audio/mp4" />
+  </audio>
+  <button class="music-prompt" id="musicPrompt" type="button">Play music ♫</button>
+
+  <aside class="side left-top" aria-label="Poem note left top">
+    <p>
+      If my day were a song,<br/>
+      your laugh would be the chorus.<br/><br/>
+      Every time you smile at me,<br/>
+      the world gets quieter<br/>
+      in the best way.
+    </p>
+  </aside>
+
+  <aside class="side left-mid side-more poem-wide" aria-label="Poem note left middle">
+    <p>
+      <span class="line">If love were code, you’re the cleanest line I’ve seen—</span>
+      <span class="line">no bugs, no breaks, just perfectly serene.</span>
+      <span class="line">Say “yes” and let the universe align;</span>
+      <span class="line">I’ll be your Valentine, and you’ll be mine.</span>
+    </p>
+  </aside>
+
+  <aside class="side left-bottom" aria-label="Poem note left bottom">
+    <p>
+      You're the plot twist<br/>
+      I didn't know I needed.<br/><br/>
+      My favorite plan lately:<br/>
+      more of you, more often.
+    </p>
+  </aside>
+
+  <aside class="side right-top" aria-label="Poem note right top">
+    <p>
+      Roses are red,<br/>
+      and somehow still plain,<br/>
+      next to the way you<br/>
+      light up my brain.<br/><br/>
+      Be my Valentine.
+    </p>
+  </aside>
+
+  <aside class="side right-mid side-more" aria-label="Poem note right middle">
+    <p>
+      Not to be dramatic,<br/>
+      but your name in my phone<br/>
+      is basically my favorite<br/>
+      notification.
+    </p>
+  </aside>
+
+  <aside class="side right-bottom" aria-label="Poem note right bottom">
+    <p>
+      If home had a heartbeat,<br/>
+      it would sound like us laughing.<br/><br/>
+      Stay close.<br/>
+      I like it here.
+    </p>
+  </aside>
+
+  <div class="wrap">
+    <main class="card" id="card" aria-label="Valentine card">
+      <div class="arena" id="arena" aria-label="Buttons area">
+        <button class="btn" id="noBtn" type="button">No</button>
+        <button class="btn" id="yesBtn" type="button">Yes</button>
+      </div>
+
+      <div class="cat" aria-hidden="true">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="head"></div>
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="muzzle"></div>
+        <div class="nose"></div>
+        <div class="blush left"></div>
+        <div class="blush right"></div>
+        <div class="heart">💗</div>
+      </div>
+
+      <div class="question" aria-label="Arielle, will you be my valentine?">
+        <span class="q-name">Arielle,</span>
+        <span class="q-main">will you be my</span>
+        <span class="q-end">Valentine?</span>
+      </div>
+
+      <div class="tiny">
+        <span class="dot"></span>
+        <span>tap “Yes” • try “No” (good luck)</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="pop">
+      <div style="font-size:44px; line-height:1;">💝</div>
+      <h2>I'll bring the treats, you just bring yourself :)</h2>
+      <p></p>
+      <div class="row">
+        <button class="pill" id="heartsBtn" type="button">More hearts</button>
+        <button class="pill" id="closeBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    const heartsBtn = document.getElementById('heartsBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicPrompt = document.getElementById('musicPrompt');
+
+    function updateMusicButton(){
+      const playing = bgMusic && !bgMusic.paused && !bgMusic.ended;
+      musicPrompt.dataset.state = playing ? 'playing' : 'paused';
+      musicPrompt.textContent = playing ? 'Pause music ⏸' : 'Play music ♫';
+    }
+
+    async function startBackgroundMusic(){
+      if (!bgMusic) return false;
+      try{
+        bgMusic.volume = 0.6;
+        await bgMusic.play();
+        updateMusicButton();
+        return true;
+      } catch (err){
+        updateMusicButton();
+        return false;
+      }
+    }
+
+    function pauseBackgroundMusic(){
+      if (!bgMusic) return;
+      bgMusic.pause();
+      updateMusicButton();
+    }
+
+    function toggleMusic(){
+      if (!bgMusic) return;
+      if (bgMusic.paused) startBackgroundMusic();
+      else pauseBackgroundMusic();
+    }
+
+    function unlockAndPlay(){
+      if (bgMusic && bgMusic.paused) startBackgroundMusic();
+    }
+
+    musicPrompt.addEventListener('click', toggleMusic);
+    bgMusic.addEventListener('play', updateMusicButton);
+    bgMusic.addEventListener('pause', updateMusicButton);
+    bgMusic.addEventListener('ended', updateMusicButton);
+    bgMusic.addEventListener('error', updateMusicButton);
+
+    startBackgroundMusic();
+    window.addEventListener('pointerdown', unlockAndPlay, { once:true, passive:true });
+    window.addEventListener('touchstart', unlockAndPlay, { once:true, passive:true });
+    window.addEventListener('keydown', unlockAndPlay, { once:true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && bgMusic.paused) startBackgroundMusic();
+    });
+    updateMusicButton();
+
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+    function moveNoAwayFromPointer(clientX, clientY) {
+      const a = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // current pos relative to arena
+      const left = parseFloat(noBtn.style.left || getComputedStyle(noBtn).left || "34");
+      const top  = parseFloat(noBtn.style.top  || getComputedStyle(noBtn).top  || "40");
+
+      // vector from pointer to button center
+      const cx = b.left + b.width/2;
+      const cy = b.top + b.height/2;
+      let dx = cx - clientX;
+      let dy = cy - clientY;
+
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) { dx = (Math.random()-0.5); dy = (Math.random()-0.5); }
+      const len = Math.hypot(dx,dy) || 1;
+      dx/=len; dy/=len;
+
+      const step = clamp(a.width * 0.35, 70, 120);
+      const jitter = 18;
+
+      const nx = left + dx*step + (Math.random()*jitter - jitter/2);
+      const ny = top  + dy*step + (Math.random()*jitter - jitter/2);
+
+      const maxX = a.width - b.width - 6;
+      const maxY = a.height - b.height - 6;
+
+      noBtn.style.left = `${clamp(nx, 6, maxX)}px`;
+      noBtn.style.top  = `${clamp(ny, 6, maxY)}px`;
+    }
+
+    function pointerNearNo(clientX, clientY) {
+      const b = noBtn.getBoundingClientRect();
+      const pad = 32;
+      return clientX >= b.left - pad && clientX <= b.right + pad &&
+             clientY >= b.top  - pad && clientY <= b.bottom + pad;
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (pointerNearNo(e.clientX, e.clientY)) moveNoAwayFromPointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (t && pointerNearNo(t.clientX, t.clientY)) moveNoAwayFromPointer(t.clientX, t.clientY);
+    }, {passive:true});
+
+    ['mouseenter','pointerenter','focus','pointerdown','click','touchstart'].forEach(evt => {
+      noBtn.addEventListener(evt, (e) => {
+        const p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+        moveNoAwayFromPointer(p.clientX ?? (window.innerWidth/2), p.clientY ?? (window.innerHeight/2));
+        e.preventDefault();
+      });
+    });
+
+    yesBtn.addEventListener('click', () => {
+      overlay.style.display = 'grid';
+      popHearts(20);
+    });
+
+    closeBtn.addEventListener('click', () => overlay.style.display = 'none');
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.style.display='none'; });
+    heartsBtn.addEventListener('click', () => popHearts(28));
+
+    function popHearts(count=18){
+      for(let i=0;i<count;i++){
+        const s = document.createElement('div');
+        s.textContent = Math.random() < .5 ? '💗' : '💘';
+        s.style.position='fixed';
+        s.style.left = (window.innerWidth * (0.2 + Math.random()*0.6)) + 'px';
+        s.style.top  = (window.innerHeight * (0.25 + Math.random()*0.5)) + 'px';
+        s.style.fontSize = (18 + Math.random()*22) + 'px';
+        s.style.transform = `translate(-50%,-50%) rotate(${(Math.random()*40-20)}deg)`;
+        s.style.pointerEvents='none';
+        s.style.zIndex='9999';
+        s.style.filter='drop-shadow(0 10px 14px rgba(255,59,123,.25))';
+        document.body.appendChild(s);
+
+        const dx = (Math.random()*2-1) * 180;
+        const dy = - (120 + Math.random()*220);
+        const dur = 900 + Math.random()*700;
+
+        s.animate([
+          { transform: s.style.transform + ' translate(0,0)', opacity: 1 },
+          { transform: s.style.transform + ` translate(${dx}px, ${dy}px)`, opacity: 0 }
+        ], { duration: dur, easing: 'cubic-bezier(.2,.8,.2,1)' });
+
+        setTimeout(()=> s.remove(), dur+50);
+      }
+    }
+  </script>
+</body>
+</html>
